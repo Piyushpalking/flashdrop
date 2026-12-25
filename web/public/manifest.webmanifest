@@ -1,0 +1,27 @@
+{
+  "name": "FlashDrop — Instant File Sharing",
+  "short_name": "FlashDrop",
+  "description": "Fast, private, universal file sharing for any file type up to 1 TB — app-to-web, web-to-web, and local offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/?shared=1",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
