@@ -30,6 +30,34 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Configure Google Maven Central mirror (avoids Maven Central 429)
+        run: |
+          echo "Testing Google Maven Central mirror..."
+          curl -sI https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom | head -n 5
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def gMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def rewriteRepo = { repo ->
+            if (repo instanceof MavenArtifactRepository) {
+              def u = repo.url.toString()
+              if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+                repo.url = new URI(gMirror)
+              }
+            }
+          }
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories.all rewriteRepo
+          }
+          gradle.settingsEvaluated { settings ->
+            settings.pluginManagement.repositories.all rewriteRepo
+            settings.dependencyResolutionManagement.repositories.all rewriteRepo
+          }
+          gradle.allprojects { proj ->
+            proj.buildscript.repositories.all rewriteRepo
+            proj.repositories.all rewriteRepo
+          }
+          EOF
+
       - name: Verify Flutter & Android environment
         working-directory: android_app
         run: |
